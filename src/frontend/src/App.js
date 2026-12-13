@@ -57,19 +57,9 @@ function App() {
 
     loadBackend();
 
-    const interval = setInterval(() => {
-      setChartData((prev) => {
-        const nextLabels = prev.labels.slice(1).concat(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-        const nextPacket = [...prev.datasets[0].data.slice(1), Math.round((Math.random() * 1.4 + 0.6) * 10) / 10];
-        const nextLatency = [...prev.datasets[1].data.slice(1), Math.round((Math.random() * 10 + 20) * 10) / 10];
-        return {
-          labels: nextLabels,
-          datasets: [
-            { ...prev.datasets[0], data: nextPacket },
-            { ...prev.datasets[1], data: nextLatency },
-          ],
-        };
-      });
+    const interval = setInterval(async () => {
+      const metricsData = await fetchNetworkMetrics();
+      setChartData(metricsData);
     }, 6000);
 
     return () => clearInterval(interval);
@@ -129,7 +119,7 @@ function App() {
                 Network telemetry trends
               </Typography>
               <Typography color="text.secondary">
-                Live forecast demonstrates packet loss and latency behavior across the network core.
+                Latest backend telemetry for packet loss and latency across the network core.
               </Typography>
             </Box>
             <Button variant="contained" onClick={handleTriggerRemediation} className="primary-button">
